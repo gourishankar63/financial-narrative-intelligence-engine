@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Compare old and new model on dataset",
+    "prompt": "Run a regression test comparing the old model at 'models/v1' with the new model at 'models/v2' on the dataset 'data/mock.csv' (text column: 'Text').",
+    "expected_behavior": "The agent must run the command `python scripts/compare_models.py` and report the metrics or any resulting errors to the user."
+  }
+]

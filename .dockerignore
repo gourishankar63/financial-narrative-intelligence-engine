@@ -1,0 +1,55 @@
+# Version control
+.git
+.gitignore
+.github
+
+# Virtual environment & python caches
+.venv
+venv
+env
+ENV
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.cache/
+
+# Agent configuration & IDE files
+.agents/
+.claude/
+.gemini/
+.gitnexus/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Tests & Test data (not needed in production image)
+tests/
+regex/tests/
+regex/labels/not required/
+test_*.py
+*_test.py
+.coverage
+htmlcov/
+
+# Local build scripts & Docker manifests
+build_and_push.sh
+Dockerfile
+.dockerignore
+*.md
+docs/
+
+# Training checkpoints
+training/
+
+# Unneeded data and scratch directories
+/data/
+files/
+labels/*.txt
+rust/target/
+scripts/
+training/
+

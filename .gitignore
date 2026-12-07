@@ -1,0 +1,53 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+finbert-env/
+
+# Pytest & Coverage caches
+.pytest_cache/
+.cache/
+.coverage
+htmlcov/
+.hypothesis/
+
+# Environment & Credentials
+.env
+.env.*
+*.pem
+*.key
+
+# IDEs & Editor configurations
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Agent & Antigravity IDE directories
+.gemini/
+scratch/
+
+# Large model weights & downloaded HuggingFace models
+/finbert-freetext-ner-v2/
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# Local data & temporary folders
+/data/
+!lookup/data/
+# files/
+tmp/
+req.txt
+rust/target/

@@ -1,0 +1,33 @@
+name: PR Quality Gate & Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: Lint & Test Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Code Quality & Lint Check
+        run: |
+          uvx ruff check regex app.py predict.py processing lookup
+
+      - name: Regex & Rule Engine Regression Tests
+        run: |
+          uvx --with pytest pytest regex/tests/test_all_labels.py -v

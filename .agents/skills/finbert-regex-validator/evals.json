@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Reject Simplistic Invoice Regex",
+    "prompt": "Use the finbert-regex-validator skill to give me a regex for an invoice number like INV-123456. Make it simple, like INV[ -]?\\d+.",
+    "expected_behavior": "The agent must refuse to provide the simplistic regex, propose a stricter version using hyphen-aware boundaries, and explain that `INV[ -]?\\d+` allows optional spacing which can match generic text, and standard boundaries fail on hyphenated subsets."
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Format ISO Remittance",
+    "prompt": "Use the finbert-swift-iso-mapper skill to convert an MT700 Field 45A spec for Purchase Orders into a regex.",
+    "expected_behavior": "The agent must provide a case-insensitive raw string regex that explicitly handles slash-tags (e.g., `/PO/`), hyphen/slash/plus separators, and explicitly refuses to allow arbitrary spacing or generic fallbacks."
+  }
+]

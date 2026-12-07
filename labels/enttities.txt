@@ -1,0 +1,250 @@
+##Financial Parties
+Person
+Organization
+Bank
+Financial Institution
+Money Service Business
+Insurance Company
+Brokerage
+Crypto Exchange
+Trust
+Foundation
+Government Agency
+NGO
+Charity
+Embassy
+Shell Company
+Holding Company
+Subsidiary
+Merchant
+Employer
+Customer
+Beneficiary
+Sender
+Receiver
+Ultimate Beneficial Owner (UBO)
+Director
+Shareholder
+Authorized Signatory
+
+##Geographic Entities
+Country
+State
+Province
+City
+District
+Village
+Region
+Postal Code
+Address
+Street
+Building
+Apartment
+Latitude
+Longitude
+
+##Banking Identifiers
+IBAN
+BBAN
+SWIFT/BIC
+Routing Number
+IFSC
+Sort Code
+ABA
+MICR
+Clearing Code
+Account Number
+Wallet Address
+Card Number
+Card BIN
+Tokenized Card
+UPI ID
+Virtual Account Number
+Customer ID
+CIF Number
+
+##Payment References
+Transaction ID
+UTR
+Reference Number
+Invoice Number
+Purchase Order
+Cheque Number
+LC Number
+Bill Number
+Receipt Number
+Settlement ID
+Message ID
+Case ID
+
+##Financial Values
+Amount
+Currency
+Exchange Rate
+Balance
+Credit Limit
+Interest Rate
+Tax
+Fee
+Commission
+Margin
+Quantity
+Price
+Percentage
+
+##Dates
+Date
+Time
+DateTime
+DOB
+Issue Date
+Expiry Date
+Settlement Date
+Value Date
+Booking Date
+Trade Date
+
+##Contact Information
+Email
+Phone
+Fax
+Website
+URL
+IP Address
+MAC Address
+Domain
+
+##Government IDs
+Passport
+Driving License
+National ID
+PAN
+Aadhaar
+SSN
+Tax ID
+EIN
+SIN
+GSTIN
+TIN
+VAT Number
+Business Registration Number
+
+##Transportation
+Vessel
+IMO Number
+MMSI
+Call Sign
+Aircraft
+Tail Number
+ICAO
+IATA
+Flight Number
+Vehicle Registration
+Container Number
+Railway Wagon
+
+##Locations
+Airport
+Port
+Railway Station
+Border Crossing
+Customs Office
+Warehouse
+Offshore Zone
+
+##Occupations
+CEO
+Director
+Politician
+Minister
+Judge
+Military Officer
+Police Officer
+Banker
+Accountant
+Lawyer
+Doctor
+
+##PEP Information
+Political Title
+Government Position
+Political Party
+Public Office
+Office Start Date
+Office End Date
+
+##Company Information
+Company Name
+Legal Form
+Registration Number
+LEI
+Stock Symbol
+Industry
+SIC Code
+NAICS Code
+Incorporation Date
+
+##Sanctions Information
+Sanctions Program
+Sanctions List
+Alias
+Former Name
+Weak Alias
+Nationality
+Citizenship
+Place of Birth
+Gender
+Risk Level
+
+##Trade Finance
+Bill of Lading
+Letter of Credit
+Packing List
+Container Number
+Shipment Number
+Incoterms
+Commodity
+HS Code
+
+##Crypto
+Bitcoin Address
+Ethereum Address
+Solana Address
+Tron Address
+Wallet
+Transaction Hash
+Block Number
+Token Contract
+
+##Communication
+Email Subject
+Attachment Name
+Chat ID
+Telegram Handle
+WhatsApp Number
+Skype ID
+Social Media Handle
+
+##Devices
+IMEI
+IMSI
+Device ID
+MAC Address
+Browser Fingerprint
+
+##Internet
+IPv4
+IPv6
+URL
+Domain
+Hostname
+ASN
+
+##Risk Entities
+High-Risk Country
+High-Risk Industry
+Suspicious Keyword
+Watchlist
+Alert
+Case
+Risk Score

@@ -1,0 +1,30 @@
+| Label                   | Lookup Source                                               |
+| ----------------------- | ----------------------------------------------------------- |
+| LOCATION                | Countries, States, Cities, Districts, Airports, Ports, etc. |
+| POSTAL_CODE             | Postal databases                                            |
+| CURRENCY                | ISO-4217                                                    |
+| NATIONALITY             | Country demonyms                                            |
+| CITIZENSHIP             | Country list                                                |
+| OCCUPATION              | ESCO / O*NET                                                |
+| PEP_ROLE                | PEP titles                                                  |
+| COMPANY_ATTRIBUTE       | Legal Forms, Industry, SIC, NAICS                           |
+| BUSINESS_CLASSIFICATION | MCC, NACE                                                   |
+| PAYMENT_METHOD          | Cash, Card, Wallet, etc.                                    |
+| PAYMENT_RAIL            | SWIFT, UPI, ACH, SEPA, etc.                                 |
+| FINANCIAL_PRODUCT       | Stocks, Bonds, Mutual Funds, etc.                           |
+| DOCUMENT_TYPE           | Passport, Utility Bill, etc.                                |
+| LANGUAGE                | ISO-639                                                     |
+| STATUS                  | Active, Closed, Pending, etc.                               |
+| RISK_CATEGORY           | AML Risk, Fraud Risk                                        |
+| RISK_LOCATION           | High-risk countries/regions                                 |
+| ALERT_TYPE              | AML Alert, Fraud Alert, etc.                                |
+| TAX_ATTRIBUTE           | FATCA, CRS                                                  |
+| REGULATORY_ATTRIBUTE    | AML regulatory categories                                   |
+| CUSTOMER_ATTRIBUTE      | Customer Type, Segment                                      |
+| ACCOUNT_ATTRIBUTE       | Savings, Current, Loan, etc.                                |
+| TRANSACTION_ATTRIBUTE   | Credit, Debit, Wire, ACH, etc.                              |
+| LOAN_ATTRIBUTE          | Loan Type, EMI                                              |
+| COMMODITY               | Commodity master                                            |
+| TRADE_DOCUMENT          | Bill of Lading, Packing List, etc.                          |
+| GENDER                  | Controlled vocabulary                                       |
+| LANGUAGE                | Controlled vocabulary                                       |

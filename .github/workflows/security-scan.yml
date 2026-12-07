@@ -1,0 +1,61 @@
+name: Security & Vulnerability Scan
+
+on:
+  schedule:
+    # Run every Monday at 00:00 UTC
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: finbert
+  IMAGE_TAG: finbert-${{ github.sha }}
+
+jobs:
+  security-scan:
+    name: Trivy Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image for Scan
+        run: |
+          echo "Building Docker image $IMAGE_NAME:$IMAGE_TAG..."
+          docker build -t "$IMAGE_NAME:$IMAGE_TAG" .
+
+      - name: Install Latest Trivy
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/trivy-bin
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /tmp/trivy-bin
+          echo "/tmp/trivy-bin" >> "$GITHUB_PATH"
+
+      - name: Trivy Image Scan
+        run: |
+          IMAGE_URI="$IMAGE_NAME:$IMAGE_TAG"
+
+          echo "=================================================="
+          echo "Starting Trivy Vulnerability Scan"
+          echo "=================================================="
+          echo "Image: $IMAGE_URI"
+          echo "Severity: HIGH,CRITICAL"
+          echo "Exit Code: 1 (Fails build if vulnerabilities found)"
+          echo "=================================================="
+
+          trivy clean --all || true
+
+          trivy image \
+            --skip-version-check \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --format table \
+            --exit-code 1 \
+            "$IMAGE_URI"
+
+      - name: Clean Up Scan Image
+        if: always()
+        run: |
+          docker image rm "$IMAGE_NAME:$IMAGE_TAG" || true
+

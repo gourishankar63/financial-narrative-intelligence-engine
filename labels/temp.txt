@@ -1,0 +1,408 @@
+import re
+import os
+import ipaddress
+import warnings
+import onnxruntime as ort
+from concurrent.futures import ThreadPoolExecutor
+from transformers import AutoTokenizer, pipeline, logging
+from optimum.onnxruntime import ORTModelForTokenClassification
+
+# ─── Regex Engine ─────────────────────────────────────────────────────────────
+# Loads all 28 AML/KYC regex labels from the modular regex engine.
+# To add a new label: create regex/labels/<label>.py and register in regex/registry.py
+from ner import predictor
+from regex import CUSTOM_PATTERN_RULES  # noqa: E402
+
+# Disable all warnings and set HuggingFace verbosity to error only
+warnings.filterwarnings("ignore")
+logging.set_verbosity_error()
+
+
+class FinbertPredictor:
+    def __init__(self, MODEL_PATH=r"D:\TEMP\new\models\finbert_ner_new_v2_onnx"):
+        # Automatically convert Windows path to WSL mount path if running on Linux
+        if os.name == "posix" and len(MODEL_PATH) > 2 and MODEL_PATH[1] == ":" and MODEL_PATH[2] == "\\":
+            drive = MODEL_PATH[0].lower()
+            path_part = MODEL_PATH[3:].replace("\\", "/")
+            MODEL_PATH = f"/mnt/{drive}/{path_part}"
+            
+        self.MODEL_PATH = MODEL_PATH
+        self.tokenizer = AutoTokenizer.from_pretrained(self.MODEL_PATH)
+        
+        self.sess_options = ort.SessionOptions()
+        self.sess_options.intra_op_num_threads = 2
+        self.sess_options.inter_op_num_threads = 1
+        self.sess_options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        
+        self.batch_size = 16
+        
+        self.model = ORTModelForTokenClassification.from_pretrained(
+            self.MODEL_PATH,
+            provider="CPUExecutionProvider",
+            session_options=self.sess_options
+        )
+        
+        self.ner = pipeline(
+            "token-classification",
+            model=self.model,
+            tokenizer=self.tokenizer,
+            aggregation_strategy="none",
+            ignore_labels=[]
+        )
+        self.ner(["warmup"], batch_size=1)
+        
+        self.finance_terms = {
+            "swift", "neft", "rtgs", "fedwire",
+            "aml", "kyc", "txn", "ref", "payment",
+            "invoice", "charges", "fee", "transfer"
+        }
+
+    def preprocess_text(self, text):
+        text = str(text)
+        text = re.sub(r'(?<!\S)/(?=\w)', '', text)
+        text = re.sub(r'[,#!]+', ' ', text)
+        text = re.sub(r'\s+', ' ', text).strip()
+        return text
+
+    def extract_custom_patterns(self, text):
+        custom_entities = []
+        for rule in CUSTOM_PATTERN_RULES:
+            entity_name = rule["entity"]
+            pattern = rule["regex"]
+            priority = rule.get("priority", "HIGH")
+            validator = rule.get("validator")
+            context_keywords = rule.get("context_keywords")
+
+            for match in re.finditer(pattern, text):
+                val = match.group()
+                start, end = match.start(), match.end()
+
+                if validator and not validator(val):
+                    continue
+
+                if context_keywords:
+                    window_start = max(0, start - 30)
+                    window_end = min(len(text), end + 30)
+                    window_text = text[window_start:window_end].lower()
+                    if not any(kw.lower() in window_text for kw in context_keywords):
+                        continue
+
+                custom_entities.append({
+                    "entity": entity_name,
+                    "word": val,
+                    "start": start,
+                    "end": end,
+                    "score": 1.0,
+                    "priority": priority
+                })
+        return custom_entities
+
+    def spans_overlap(self, span1, span2):
+        return max(span1["start"], span2["start"]) < min(span1["end"], span2["end"])
+
+    def resolve_span_conflicts(self, ml_preds, custom_preds):
+        candidates = []
+
+        for p in ml_preds:
+            cand = dict(p)
+            cand["priority_rank"] = 2
+            candidates.append(cand)
+
+        for p in custom_preds:
+            cand = dict(p)
+            rank_map = {"HIGH": 3, "MEDIUM": 2, "LOW": 1}
+            cand["priority_rank"] = rank_map.get(cand.get("priority", "HIGH"), 3)
+            candidates.append(cand)
+
+        candidates.sort(
+            key=lambda x: (
+                x["priority_rank"],
+                x["end"] - x["start"],
+                x.get("score", 1.0)
+            ),
+            reverse=True
+        )
+
+        accepted = []
+        for cand in candidates:
+            if not any(self.spans_overlap(cand, acc) for acc in accepted):
+                accepted.append(cand)
+
+        accepted.sort(key=lambda x: x["start"])
+        return accepted
+
+    def predict_pipeline(self, texts):
+        if isinstance(texts, str):
+            texts = [texts]
+
+        batch_ml_preds = self.ner(texts, batch_size=len(texts))
+
+        results = []
+        for i, text in enumerate(texts):
+            custom_preds = self.extract_custom_patterns(text)
+            results.append(self.postprocess(batch_ml_preds[i], text, custom_preds=custom_preds))
+
+        return results
+
+
+    def reconstruct_span(self, pred, text):
+        return text[pred["start"]:pred["end"]]
+
+    def merge_subwords(self, predictions, text):
+        merged = []
+        for pred in predictions:
+            word = self.reconstruct_span(pred, text)
+            if merged and pred["word"].startswith("##") and pred["start"] <= merged[-1]["end"]:
+                merged[-1]["word"] += word
+                merged[-1]["end"] = pred["end"]
+                merged[-1]["score"] = max(merged[-1]["score"], pred["score"])
+                if (merged[-1].get("entity") == "O" and pred.get("entity", "").startswith(("B-", "U-"))):
+                    merged[-1]["entity"] = pred["entity"]
+                continue
+            else:
+                new_pred = dict(pred)
+                new_pred["word"] = word
+                merged.append(new_pred)
+        return merged
+
+    def merge_entities(self, predictions, text):
+        merged = []
+        current = None
+        current_last_tag = None
+        for pred in predictions:
+            raw_val = pred.get("entity_group", pred.get("entity")) 
+            entity = re.sub(r"^[BILU]-", "", raw_val)
+            
+            is_current_open = current_last_tag is not None and current_last_tag.startswith(("B-", "I-"))
+            if current is not None and raw_val.startswith(("I-", "L-")) and entity != current["entity"] and is_current_open:
+                entity = current["entity"]
+                
+            if current is None:
+                current = pred.copy()
+                current["entity"] = entity
+                current_last_tag = raw_val
+                continue
+                
+            if entity == current["entity"] and pred["start"] <= current["end"] + 1:
+                gap = text[current["end"]:pred["start"]]
+                current["word"] += gap + pred["word"]
+                current["end"] = pred["end"]
+                current["score"] = max(current["score"], pred["score"])
+                current_last_tag = raw_val
+            else:
+                if current:
+                    raw_current = current.get("entity_group", current.get("entity"))
+                    current["entity"] = re.sub(r"^[BILU]-", "", raw_current)
+                merged.append(current)
+                current = pred.copy()
+                current["entity"] = entity
+                current_last_tag = raw_val
+        if current:
+            raw_val = current.get("entity_group", current.get("entity"))
+            current["entity"] = re.sub(r"^[BILU]-", "", raw_val)
+            merged.append(current)
+        return merged
+
+    def clean_text(self, word):
+        word = re.sub(r"\s*-\s*", "-", word)
+        word = re.sub(r"\s*\.\s*", ".", word)
+        word = re.sub(r"\s+", " ", word)
+        return word.strip()
+
+    def banking_rules(self, entity, word):
+        if entity == "PHONE":
+            digits = re.sub(r"\D", "", word)
+            if 8 <= len(digits) <= 15:
+                return digits
+        if entity == "AMOUNT":
+            match = re.search(r"\d+(?:\.\d+)?", word)
+            if match:
+                return match.group()
+        if entity == "SWIFT":
+            return word.upper()
+        if entity == "ACCOUNT":
+            return re.sub(r"\D", "", word)
+        if entity == "REFERENCE":
+            return word.upper()
+        if entity == "PERSON":
+            if word.lower() in self.finance_terms:
+                return None
+        return word
+
+    def merge_address(self, entities):
+        merged = []
+        buffer = ""
+        buffer_conf = []
+        for e in entities:
+            if e["entity"] == "ADDRESS":
+                buffer += " " + e["value"]
+                buffer_conf.append(e["confidence"])
+            else:
+                if buffer:
+                    merged.append({
+                        "entity": "ADDRESS",
+                        "value": buffer.strip(),
+                        "confidence": float(max(buffer_conf))
+                    })
+                    buffer = ""
+                    buffer_conf = []
+                merged.append(e)
+        if buffer:
+            merged.append({
+                "entity": "ADDRESS",
+                "value": buffer.strip(),
+                "confidence": float(max(buffer_conf))
+            })
+        return merged
+
+    def expand_to_word_boundaries(self, preds, text):
+        allowed_chars = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/+")
+        
+        for p in preds:
+            if p.get("entity") in {"REFERENCE", "DOCUMENT_IDENTIFIER", "PAYMENT_IDENTIFIER", "ACCOUNT_IDENTIFIER"}:
+                start = p["start"]
+                end = p["end"]
+                
+                # Expand backward
+                while start > 0 and text[start - 1] in allowed_chars:
+                    start -= 1
+                    
+                # Expand forward
+                while end < len(text) and text[end] in allowed_chars:
+                    end += 1
+                    
+                if start != p["start"] or end != p["end"]:
+                    p["start"] = start
+                    p["end"] = end
+                    p["word"] = text[start:end]
+        return preds
+
+    def postprocess(self, predictions, text, custom_preds=None):
+        preds = self.merge_subwords(predictions, text)
+        preds = self.merge_entities(preds, text)
+        if custom_preds:
+            preds = self.resolve_span_conflicts(preds, custom_preds)
+        
+        # Expand alphanumeric identifiers to full word boundaries
+        preds = self.expand_to_word_boundaries(preds, text)
+        
+        cleaned = []
+        for p in preds:
+            entity = p["entity"]
+            word = self.clean_text(p["word"])
+            word = self.banking_rules(entity, word)
+            if word is None:
+                continue
+            cleaned.append({
+                "entity": entity,
+                "value": word,
+                "confidence": float(p.get("score", 1.0))
+            })
+        cleaned = self.merge_address(cleaned)
+        cleaned = self.structural_fallback_rules(text, cleaned)
+        return cleaned
+
+    def process_one(self, args):
+        preds, text = args
+        custom_preds = self.extract_custom_patterns(text)
+        return self.postprocess(preds, text, custom_preds=custom_preds)
+
+    def structural_fallback_rules(self, text, cleaned_entities):
+        words = text.split()
+        for word in words:
+            clean_w = word.lower().strip()
+            for prefix in {"ep-", "yk-", "f-", "ur-", "p-", "ew-", "ra-", "3a-", "rf-", "ex-", "ya-", "vt-", "4x-", "p4-", "er-", "uk-", "5a-", "su-", "e-", "y-"}:
+                if clean_w.startswith(prefix) and len(clean_w) > len(prefix):
+                    cleaned_entities = [
+                        ent for ent in cleaned_entities
+                        if not (
+                            ent["entity"] != "AIRCRAFT"
+                            and ent["value"].lower() in clean_w
+                            and len(ent["value"]) < len(word)
+                        )
+                    ]
+                    already_caught = any(ent["value"].lower() in clean_w for ent in cleaned_entities)
+                    if not already_caught:
+                        cleaned_entities.append({
+                            "entity": "AIRCRAFT",
+                            "value": word.upper(),
+                            "confidence": 0.99
+                        })
+                    break
+        return cleaned_entities
+
+
+if __name__ == "__main__":
+    predictor = FinbertPredictor()
+    text = """
+    LC LC250080 / CRUDE OIL / PORT SHANGHAI / NORTHSTAR TRADING LLC
+    """
+    
+    text = predictor.preprocess_text(text)
+    clean_preds = predictor.predict_pipeline([text])[0]
+
+    entity_list = []
+    for ent in clean_preds:
+        entity_list.append(f'{ent["entity"]} - {ent["value"]}')
+
+    entity_string = ", ".join(entity_list)
+
+    print("Text:", text)
+    print("Entities:", entity_string)
+    
+    inputs = predictor.tokenizer(text, return_tensors="pt")
+    outputs = predictor.model(**inputs)
+
+    import numpy as np
+
+    preds = outputs.logits.detach().cpu().numpy()
+    tokens = predictor.tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
+
+    for tok, pred in zip(tokens, np.argmax(preds[0], axis=-1)):
+        print(tok, predictor.model.config.id2label[pred])
+        
+        
+    # input_file = "Free_Text_Sample_Data_50.xlsx"
+    # output_file = "new_predictions_new_new.csv"
+
+    # import pandas as pd
+
+    # # df = pd.read_csv(input_file)
+    # df = pd.read_excel(input_file)
+
+    # def predict_text(text):
+    #     text = predictor.preprocess_text(text)
+    #     clean_preds = predictor.predict_pipeline([text])[0]
+
+    #     entity_list = []
+
+    #     for ent in clean_preds:
+    #         # if ent["confidence"] < 0.85:
+    #         #     continue
+
+    #         entity_list.append(
+    #             f'{ent["entity"]} - {ent["value"]}'
+    #         )
+
+    #     return ", ".join(entity_list)
+
+    # predictions = []
+    # for i, text in enumerate(df["Text"].fillna(""), 1):
+    #     predictions.append(predict_text(text))
+
+    #     if i % 10 == 0:
+    #         print(f"Processed {i}")
+
+    # output_df = pd.DataFrame({
+    #     "Text": df["Text"],
+    #     # "entity-value": df["entity-value"],
+    #     # "prediction_status": df["prediction_status"],
+    #     # "entity_match": df["entity_match"],
+    #     # "value_match": df["value_match"],
+    #     # "Notes": df["Notes"],
+    #     "Predictions": predictions
+    # })
+
+    # output_df.to_csv(output_file, index=False)
+
+    # print(f"Saved {len(output_df)} predictions to {output_file}")

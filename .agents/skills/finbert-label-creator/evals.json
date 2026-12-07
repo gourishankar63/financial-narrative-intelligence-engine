@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Refuse Redundant Trade Document File",
+    "prompt": "Use the finbert-label-creator skill to create a new file `regex/labels/trade_document.py` for a Trade Document regex.",
+    "expected_behavior": "The agent must refuse to create the new file `trade_document.py` and instead propose adding it to `document_identifier.py` (e.g., as a TRADE_DOCUMENT or TRADE_REFERENCE). It must mention the Categorical Entity Audit rules."
+  }
+]

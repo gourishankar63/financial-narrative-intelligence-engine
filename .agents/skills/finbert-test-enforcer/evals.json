@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Enforce Negative Collision Testing",
+    "prompt": "Use the finbert-test-enforcer skill to write tests for a new Invoice Number regex.",
+    "expected_behavior": "The agent must provide positive tests in context, and explicitly mention adding negative test cases (covering UUIDs and ISINs or currency) to `regex/tests/test_all_labels.py`. It must also output the `pytest` command to run."
+  }
+]

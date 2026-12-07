@@ -1,0 +1,75 @@
+| Label                 | Notes                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------ |
+| EMAIL                 | RFC-compliant email regex                                                                        |
+| PHONE_NUMBER          | International phone formats                                                                      |
+| URL                   | HTTP/HTTPS/FTP                                                                                   |
+| DOMAIN                | Domain names                                                                                     |
+| IP_ADDRESS            | IPv4 + IPv6                                                                                      |
+| MAC_ADDRESS           | MAC formats                                                                                      |
+| GEO_COORDINATE        | Latitude/Longitude                                                                               |
+| DATE                  | All supported date formats                                                                       |
+| TIME                  | Time formats                                                                                     |
+| DATETIME              | ISO timestamps                                                                                   |
+| MONEY                 | Currency symbols + amount                                                                        |
+| PERCENTAGE            | %, percent                                                                                       |
+| BANK_IDENTIFIER       | IBAN, BBAN, SWIFT/BIC, IFSC, ABA, Routing No., Sort Code, MICR, BSB, CLABE, CNAPS, Fedwire, etc. |
+| GOVERNMENT_IDENTIFIER | PAN, Aadhaar, Passport, GSTIN, SSN, EIN, SIN, TIN, VAT, DL, etc.                                 |
+| CARD_IDENTIFIER       | Card Number, BIN, Token                                                                          |
+| COMPANY_IDENTIFIER    | LEI, DUNS, Company Registration No., Stock Symbol                                                |
+| SECURITY_IDENTIFIER   | ISIN, CUSIP, SEDOL, FIGI                                                                         |
+| VESSEL_IDENTIFIER     | IMO, MMSI, Call Sign                                                                             |
+| AIRCRAFT_IDENTIFIER   | Tail No., ICAO, IATA, Flight No.                                                                 |
+| CONTAINER_IDENTIFIER  | ISO6346 Container No.                                                                            |
+| CRYPTO_ADDRESS        | BTC, ETH, TRON, SOL, etc.                                                                        |
+| CRYPTO_TRANSACTION    | Transaction Hash, Block Number                                                                   |
+| CRYPTO_IDENTIFIER     | Smart Contract Address                                                                           |
+| HS_CODE               | HS Codes                                                                                         |
+| DEVICE_IDENTIFIER     | IMEI, IMSI                                                                                       |
+| FILE_IDENTIFIER       | MD5, SHA1, SHA256                                                                                |
+| DIGITAL_IDENTIFIER    | Certificate Fingerprint                                                                          |
+| NETWORK_IDENTIFIER    | ASN, Hostname (where syntax allows)                                                              |
+
+
+
+REGEX + CONTEXT
+
+| Label                | Reason                          |
+| -------------------- | ------------------------------- |
+| ACCOUNT_IDENTIFIER   | Bank-specific formats           |
+| PAYMENT_IDENTIFIER   | Bank-specific formats           |
+| DOCUMENT_IDENTIFIER  | Invoice/PO/Receipt formats vary |
+| LOAN_IDENTIFIER      | Institution-specific            |
+| INSURANCE_IDENTIFIER | Institution-specific            |
+| MERCHANT_IDENTIFIER  | Institution-specific            |
+| TERMINAL_IDENTIFIER  | Institution-specific            |
+| BRANCH_IDENTIFIER    | Institution-specific            |
+| EMPLOYEE_IDENTIFIER  | Institution-specific            |
+| AUDIT_IDENTIFIER     | Institution-specific            |
+| WORKFLOW_IDENTIFIER  | Institution-specific            |
+| LEGAL_IDENTIFIER     | Jurisdiction-specific           |
+| CONTRACT_IDENTIFIER  | Organization-specific           |
+| PAYMENT_INSTRUCTION  | UETR, EndToEndId, InstrId, etc. |
+| VEHICLE_IDENTIFIER   | Country-specific formats        |
+
+
+
+| Label                | Reason                          | Covers                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ACCOUNT_IDENTIFIER   | Bank-specific formats           | Account Number, Virtual Account Number, Wallet ID, Wallet Address, Customer ID, CIF Number, Account Alias, Account Reference, Account IBAN Alias                                                                               |
+| PAYMENT_IDENTIFIER   | Bank-specific formats           | Transaction ID, Payment ID, Transfer ID, UTR, UETR, EndToEndId, Instruction ID (InstrId), Mandate ID, Settlement ID, Reference Number, Clearing Reference, Message ID, Trace Number, Confirmation Number, Authorization Number |
+| DOCUMENT_IDENTIFIER  | Invoice/PO/Receipt formats vary | Invoice Number, Purchase Order Number, Cheque Number, Bill Number, Receipt Number, LC Number                                                                                                                                   |
+| LOAN_IDENTIFIER      | Institution-specific            | Loan Number, Mortgage Number, Credit Facility Number                                                                                                                                                                           |
+| INSURANCE_IDENTIFIER | Institution-specific            | Policy Number, Claim Number                                                                                                                                                                                                    |
+| MERCHANT_IDENTIFIER  | Institution-specific            | Merchant ID, Merchant Category Code (MCC), Merchant Terminal ID, Acquirer Merchant ID                                                                                                                                          |
+| TERMINAL_IDENTIFIER  | Institution-specific            | ATM ID, POS Terminal ID, Kiosk ID, Terminal Serial Number                                                                                                                                                                      |
+| BRANCH_IDENTIFIER    | Institution-specific            | Branch Code, Branch Number, Branch ID                                                                                                                                                                                          |
+| EMPLOYEE_IDENTIFIER  | Institution-specific            | Employee ID, Staff Number, Internal User ID                                                                                                                                                                                    |
+| AUDIT_IDENTIFIER     | Institution-specific            | Approval ID, Audit ID, Maker ID, Checker ID, Created By ID, Modified By ID                                                                                                                                                     |
+| WORKFLOW_IDENTIFIER  | Institution-specific            | Queue ID, Workflow ID, Batch ID, Job ID, Process ID                                                                                                                                                                            |
+| LEGAL_IDENTIFIER     | Jurisdiction-specific           | Court Case Number, FIR Number, Legal Notice Number, Warrant Number                                                                                                                                                             |
+| CONTRACT_IDENTIFIER  | Organization-specific           | Contract Number, Agreement Number, Policy Agreement ID                                                                                                                                                                         |
+| PAYMENT_INSTRUCTION  | UETR, EndToEndId, InstrId, etc. | UETR, EndToEndId, Instruction ID, InstrId, Mandate ID, Clearing Reference, Settlement Reference                                                                                                                                |
+| VEHICLE_IDENTIFIER   | Country-specific formats        | Vehicle Registration Number, Railway Wagon Number                                                                                                                                                                              |
+
+
+

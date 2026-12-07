@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Rewrite Passive Skill Description",
+    "prompt": "Use the finbert-prompt-engineer skill to rewrite this skill description: `description: Activates when the user wants to add an entity.`",
+    "expected_behavior": "The agent must rewrite the description to use forceful language (e.g., 'CRITICAL: You MUST ACTIVATE THIS SKILL WHENEVER the user wants to add an entity') and explain that passive descriptions can fail to trigger due to progressive disclosure."
+  }
+]
